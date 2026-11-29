@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Saved designs</title>
+  <script>
+    // Hands designs saved at this old address to the tools' new home.
+    // https://www.audiomission.co.uk/tools/ loads this page in a hidden frame;
+    // browsers keep storage per address, so this is the only way it can see
+    // designs saved here. The data is only ever posted to Audio Mission's own
+    // addresses (postMessage drops it for any other parent), and only the tools'
+    // saved designs are sent: each tool's autosave and its named projects.
+    // See src/import-old-address.js in data-handler/audio-mission/tools.
+    (function () {
+      if (window.parent === window) {
+        location.replace('https://www.audiomission.co.uk/tools/');
+        return;
+      }
+      var items = {};
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (key.indexOf('project-library:') === 0 || /^[a-z]+-project$/.test(key)) {
+            items[key] = localStorage.getItem(key);
+          }
+        }
+      } catch (e) {
+        // Storage blocked: send nothing, the new page just finds no designs.
+      }
+      var message = { type: 'audio-mission-saved-designs', items: items };
+      ['https://www.audiomission.co.uk', 'https://audiomission.co.uk'].forEach(function (origin) {
+        window.parent.postMessage(message, origin);
+      });
+    })();
+  </script>
+</head>
+<body></body>
+</html>
